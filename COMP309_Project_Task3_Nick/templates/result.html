@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediction Result</title>
+<style>
+  :root { --accent:#1f4e79; --line:#d8dee6; --bg:#f6f8fa; --text:#1b1f24; --muted:#5b6672;
+          --yes:#1a7f5a; --no:#8a4a2b; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 16px; font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+         background:var(--bg); color:var(--text); }
+  .wrap { max-width:720px; margin:0 auto; background:#fff; border:1px solid var(--line);
+          border-radius:10px; padding:28px 30px; }
+  h1 { margin:0 0 20px; font-size:22px; color:var(--accent); }
+  .verdict { font-size:30px; font-weight:700; margin:0 0 6px; }
+  .yes { color:var(--yes); } .no { color:var(--no); }
+  .prob { color:var(--muted); font-size:15px; margin:0 0 22px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; width:45%; }
+  a { display:inline-block; margin-top:24px; color:var(--accent); font-weight:600; }
+  pre { background:#f1f3f5; padding:12px; border-radius:6px; overflow-x:auto; font-size:12px; }
+  .note { margin-top:22px; padding:13px 15px; background:#fdf6e3; border-left:3px solid #e3a21a;
+          border-radius:4px; font-size:13px; color:#4a3c1a; line-height:1.5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14181d; --text:#e6e9ee; --line:#2c333c; --muted:#9aa5b1; --accent:#6ea8dc;
+            --yes:#5fcc9b; --no:#e0956b; }
+    .wrap { background:#1b2027; } pre { background:#14181d; }
+    .note { background:#2a2414; color:#e8dcc0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Prediction Result</h1>
+
+  {% if prediction is not none %}
+    <p class="verdict {{ 'yes' if prediction == 1 else 'no' }}">{{ label }}</p>
+    <p class="prob">Estimated probability of an arrest: <strong>{{ probability }}%</strong>
+       &middot; model output: {{ prediction }}</p>
+
+    <table>
+      <tr><th colspan="2" style="color:var(--accent)">Values submitted</th></tr>
+      {% for k, v in record.items() %}
+      <tr><th>{{ k.replace('_',' ').title() }}</th><td>{{ v }}</td></tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="verdict no">{{ label }}</p>
+    <pre>{{ error }}</pre>
+  {% endif %}
+
+  <div class="note">
+    <strong>Limitations.</strong> This prediction comes from a logistic regression trained
+    on 2,041 recorded occurrences, of which only about 22% ended in an arrest. The model
+    was balanced to favour catching likely arrests, which means it raises more false alarms
+    in exchange for missing fewer real ones. It reflects historical recording patterns and
+    must not be used to make decisions about real people.
+  </div>
+
+  <a href="/">&larr; Make another prediction</a>
+</div>
+</body>
+</html>

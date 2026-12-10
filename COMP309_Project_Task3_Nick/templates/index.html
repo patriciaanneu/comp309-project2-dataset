@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hate Crime Arrest Prediction</title>
+<style>
+  :root { --accent:#1f4e79; --line:#d8dee6; --bg:#f6f8fa; --text:#1b1f24; --muted:#5b6672; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 16px; font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+         background:var(--bg); color:var(--text); }
+  .wrap { max-width:900px; margin:0 auto; background:#fff; border:1px solid var(--line);
+          border-radius:10px; padding:28px 30px; }
+  h1 { margin:0 0 4px; font-size:24px; color:var(--accent); }
+  .sub { margin:0 0 22px; color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px 20px; }
+  label { display:block; font-size:12px; font-weight:600; letter-spacing:.02em;
+          text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+  select, input { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px;
+                  font-size:14px; background:#fff; color:var(--text); font-family:inherit; }
+  select:focus, input:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  .hint { font-size:12px; color:var(--muted); margin-top:4px; }
+  button { margin-top:26px; width:100%; padding:13px; background:var(--accent); color:#fff;
+           border:0; border-radius:6px; font-size:15px; font-weight:600; cursor:pointer; }
+  button:hover { background:#163d5f; }
+  .note { margin-top:22px; padding:13px 15px; background:#fdf6e3; border-left:3px solid #e3a21a;
+          border-radius:4px; font-size:13px; color:#4a3c1a; line-height:1.5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14181d; --text:#e6e9ee; --line:#2c333c; --muted:#9aa5b1; --accent:#6ea8dc; }
+    .wrap { background:#1b2027; }
+    select, input { background:#14181d; color:var(--text); }
+    .note { background:#2a2414; color:#e8dcc0; }
+    button { color:#0f1317; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Hate Crime Arrest Prediction</h1>
+  <p class="sub">COMP309 Project 2 &middot; Logistic regression on Toronto Police hate crime open data</p>
+
+  <form action="/result" method="POST">
+    <div class="grid">
+      {% for f in fields %}
+      <div>
+        <label for="{{ f.name }}">{{ f.name.replace('_',' ').title() }}</label>
+        {% if f.kind == 'select' %}
+          <select name="{{ f.name }}" id="{{ f.name }}">
+            {% for o in f.options %}<option value="{{ o }}">{{ o }}</option>{% endfor %}
+          </select>
+        {% else %}
+          <input type="number" name="{{ f.name }}" id="{{ f.name }}" value="{{ f.default }}">
+        {% endif %}
+        {% if f.help %}<div class="hint">{{ f.help }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <button type="submit">Predict</button>
+  </form>
+
+  <div class="note">
+    <strong>What this model can and cannot do.</strong> It describes patterns in past
+    Toronto Police records, not a judgement about any individual or group. Only about
+    22% of recorded occurrences led to an arrest, so the model is deliberately tuned to
+    catch likely arrests rather than to be right as often as possible. It should not be
+    used to make decisions about real people.
+  </div>
+</div>
+</body>
+</html>
